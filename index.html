@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Skip Counting Boxes</title>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #controls {
+    margin-top: 20px;
+    text-align: center;
+  }
+  input, select, button {
+    font-size: 1.2rem;
+    margin: 0 5px;
+    padding: 5px;
+  }
+  #lineContainer {
+    flex: 1;
+    width: 95vw;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+  }
+  canvas {
+    width: 100%;
+    height: 80px;
+  }
+  .box {
+    position: absolute;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    font-weight: bold;
+    border: 2px solid #333;
+    background: #f9f9f9;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="controls">
+  Start at: <input type="number" id="start" value="20">
+  End at: <input type="number" id="end" value="100">
+  Skip by: <input type="number" id="skip" value="10">
+  <button onclick="setup()">Setup</button>
+</div>
+
+<div id="lineContainer">
+  <canvas id="lineCanvas"></canvas>
+</div>
+
+<script>
+const canvas = document.getElementById("lineCanvas");
+const ctx = canvas.getContext("2d");
+const container = document.getElementById("lineContainer");
+let boxes = [];
+
+function setup() {
+  // Remove old boxes
+  boxes.forEach(b => b.remove());
+  boxes = [];
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const start = Number(document.getElementById("start").value);
+  const end = Number(document.getElementById("end").value);
+  const skip = Number(document.getElementById("skip").value);
+
+  // Compute the skip-count numbers
+  const numbers = [];
+  for(let n=start; n<=end; n+=skip) numbers.push(n);
+
+  const padding = 50;
+  const canvasWidth = container.clientWidth;
+  const canvasHeight = container.clientHeight;
+  canvas.width = canvasWidth;
+  canvas.height = canvasHeight;
+
+  const totalBoxes = numbers.length;
+  const spacing = (canvasWidth - 2 * padding) / (totalBoxes - 1);
+
+  // Dynamic box size
+  let boxSize = Math.min(80, spacing * 0.7);
+  const lineY = canvasHeight / 2;
+
+  // Draw number line
+  ctx.strokeStyle = "#333";
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.moveTo(padding, lineY);
+  ctx.lineTo(canvasWidth - padding, lineY);
+  ctx.stroke();
+
+  // Draw tick marks only at skip-count numbers
+  ctx.lineWidth = 2;
+  numbers.forEach((num, i) => {
+    const x = padding + i * spacing;
+    ctx.beginPath();
+    ctx.moveTo(x, lineY - 10);
+    ctx.lineTo(x, lineY + 10);
+    ctx.stroke();
+  });
+
+  // Create clickable boxes above skip-count numbers
+  numbers.forEach((num, i) => {
+    const x = padding + i * spacing - boxSize/2;
+    const box = document.createElement("div");
+    box.className = "box";
+    box.style.width = boxSize + "px";
+    box.style.height = boxSize + "px";
+    box.style.left = x + "px";
+    box.style.top = (lineY - boxSize - 10) + "px"; // above line
+    box.style.fontSize = (boxSize*0.5) + "px";
+    box.dataset.value = num;
+    box.addEventListener("click", () => {
+      box.textContent = num; // reveal number on click
+    });
+    container.appendChild(box);
+    boxes.push(box);
+  });
+}
+
+// Initial setup
+setup();
+window.addEventListener("resize", setup);
+</script>
+
+</body>
+</html>
